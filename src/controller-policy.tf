@@ -53,7 +53,9 @@ locals {
                 "arn:${local.aws_partition}:ec2:${var.region}::image/*",
                 "arn:${local.aws_partition}:ec2:${var.region}::snapshot/*",
                 "arn:${local.aws_partition}:ec2:${var.region}:*:security-group/*",
-                "arn:${local.aws_partition}:ec2:${var.region}:*:subnet/*"
+                "arn:${local.aws_partition}:ec2:${var.region}:*:subnet/*",
+                "arn:${local.aws_partition}:ec2:${var.region}:*:capacity-reservation/*",
+                "arn:${local.aws_partition}:ec2:${var.region}:*:placement-group/*"
               ],
               "Action": [
                 "ec2:RunInstances",
@@ -140,8 +142,12 @@ locals {
                 "StringLike": {
                   "aws:ResourceTag/karpenter.sh/nodepool": "*"
                 },
+                "StringEqualsIfExists": {
+                  "aws:RequestTag/eks:eks-cluster-name": "${local.eks_cluster_id}"
+                },
                 "ForAllValues:StringEquals": {
                   "aws:TagKeys": [
+                    "eks:eks-cluster-name",
                     "karpenter.sh/nodeclaim",
                     "Name"
                   ]
@@ -223,7 +229,10 @@ locals {
               "Action": "iam:PassRole",
               "Condition": {
                 "StringEquals": {
-                  "iam:PassedToService": "ec2.amazonaws.com"
+                  "iam:PassedToService": [
+                    "ec2.amazonaws.com",
+                    "ec2.amazonaws.com.cn"
+                  ]
                 }
               }
             },
@@ -300,6 +309,19 @@ locals {
               "Effect": "Allow",
               "Resource": "${local.eks_cluster_arn}",
               "Action": "eks:DescribeCluster"
+            },
+            {
+              "Sid": "AllowZonalShiftStatusReadOnly",
+              "Effect": "Allow",
+              "Resource": "*",
+              "Action": [
+                "arc-zonal-shift:GetManagedResource"
+              ],
+              "Condition": {
+                "StringEquals": {
+                  "arc-zonal-shift:ResourceIdentifier": "${local.eks_cluster_arn}"
+                }
+              }
             }
           ]
         }
