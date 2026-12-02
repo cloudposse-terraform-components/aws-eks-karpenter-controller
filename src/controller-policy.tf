@@ -140,8 +140,12 @@ locals {
                 "StringLike": {
                   "aws:ResourceTag/karpenter.sh/nodepool": "*"
                 },
+                "StringEqualsIfExists": {
+                  "aws:RequestTag/eks:eks-cluster-name": "${local.eks_cluster_id}"
+                },
                 "ForAllValues:StringEquals": {
                   "aws:TagKeys": [
+                    "eks:eks-cluster-name",
                     "karpenter.sh/nodeclaim",
                     "Name"
                   ]
@@ -220,7 +224,10 @@ locals {
               "Action": "iam:PassRole",
               "Condition": {
                 "StringEquals": {
-                  "iam:PassedToService": "ec2.amazonaws.com"
+                  "iam:PassedToService": [
+                    "ec2.amazonaws.com",
+                    "ec2.amazonaws.com.cn"
+                  ]
                 }
               }
             },
