@@ -1,5 +1,5 @@
 locals {
-  account_map_enabled = local.enabled && var.account_map_enabled
+  account_map_enabled = var.account_map_enabled
 }
 
 module "eks" {
