@@ -20,6 +20,6 @@ module "iam_roles" {
 
 variable "account_map_enabled" {
   type        = bool
-  description = "Enable the account map component lookup. When disabled, use the `eks` variable to provide static EKS cluster configuration."
+  description = "Enable the account map component lookup. When disabled, use the `eks` variable to provide static EKS cluster configuration. The EKS remote-state lookup also runs when the component itself is disabled; set this to `false` to skip it, for example when the EKS component no longer exists."
   default     = true
 }

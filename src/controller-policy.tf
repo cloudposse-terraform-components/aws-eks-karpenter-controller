@@ -53,9 +53,7 @@ locals {
                 "arn:${local.aws_partition}:ec2:${var.region}::image/*",
                 "arn:${local.aws_partition}:ec2:${var.region}::snapshot/*",
                 "arn:${local.aws_partition}:ec2:${var.region}:*:security-group/*",
-                "arn:${local.aws_partition}:ec2:${var.region}:*:subnet/*",
-                "arn:${local.aws_partition}:ec2:${var.region}:*:capacity-reservation/*",
-                "arn:${local.aws_partition}:ec2:${var.region}:*:placement-group/*"
+                "arn:${local.aws_partition}:ec2:${var.region}:*:subnet/*"
               ],
               "Action": [
                 "ec2:RunInstances",
@@ -180,14 +178,11 @@ locals {
               "Resource": "*",
               "Action": [
                 "ec2:DescribeAvailabilityZones",
-                "ec2:DescribeCapacityReservations",
                 "ec2:DescribeImages",
                 "ec2:DescribeInstances",
-                "ec2:DescribeInstanceStatus",
                 "ec2:DescribeInstanceTypeOfferings",
                 "ec2:DescribeInstanceTypes",
                 "ec2:DescribeLaunchTemplates",
-                "ec2:DescribePlacementGroups",
                 "ec2:DescribeSecurityGroups",
                 "ec2:DescribeSpotPriceHistory",
                 "ec2:DescribeSubnets"
@@ -293,12 +288,6 @@ locals {
               }
             },
             {
-              "Sid": "AllowUnscopedInstanceProfileListAction",
-              "Effect": "Allow",
-              "Resource": "*",
-              "Action": "iam:ListInstanceProfiles"
-            },
-            {
               "Sid": "AllowInstanceProfileReadActions",
               "Effect": "Allow",
               "Resource": "*",
@@ -309,19 +298,6 @@ locals {
               "Effect": "Allow",
               "Resource": "${local.eks_cluster_arn}",
               "Action": "eks:DescribeCluster"
-            },
-            {
-              "Sid": "AllowZonalShiftStatusReadOnly",
-              "Effect": "Allow",
-              "Resource": "*",
-              "Action": [
-                "arc-zonal-shift:GetManagedResource"
-              ],
-              "Condition": {
-                "StringEquals": {
-                  "arc-zonal-shift:ResourceIdentifier": "${local.eks_cluster_arn}"
-                }
-              }
             }
           ]
         }
